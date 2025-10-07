@@ -1,0 +1,47 @@
+# 🗂️ Configuración del Backend Remoto para Terraform State
+
+# Este archivo configura el backend S3 con DynamoDB para:
+# - Almacenamiento remoto del estado de Terraform
+# - Locking del estado para prevenir conflictos
+# - Versionado y backup del estado
+# - Encriptación del estado
+
+terraform {
+  backend "s3" {
+    # Bucket S3 para almacenar el estado
+    # Se crea automáticamente por ambiente: arka-valenzuela-terraform-state-{env}
+    bucket = "arka-valenzuela-terraform-state-dev"  # Ejemplo para dev
+    
+    # Ruta del archivo de estado
+    key = "infrastructure/terraform.tfstate"
+    
+    # Región de AWS
+    region = "us-east-1"
+    
+    # Tabla DynamoDB para locking
+    # Se crea automáticamente: arka-valenzuela-terraform-locks-{env}
+    dynamodb_table = "arka-valenzuela-terraform-locks-dev"  # Ejemplo para dev
+    
+    # Encriptación del estado
+    encrypt = true
+    
+    # Versionado del bucket (recomendado)
+    versioning = true
+    
+    # Configuraciones adicionales de seguridad
+    server_side_encryption_configuration {
+      rule {
+        apply_server_side_encryption_by_default {
+          sse_algorithm = "AES256"
+        }
+      }
+    }
+  }
+}
+
+# 📋 Notas importantes:
+# 1. Este archivo se genera dinámicamente en el pipeline CI/CD
+# 2. Cada ambiente (dev/staging/prod) tiene su propio bucket y tabla
+# 3. El estado se versionado automáticamente en S3
+# 4. DynamoDB previene modificaciones concurrentes
+# 5. Todo está encriptado por defecto
